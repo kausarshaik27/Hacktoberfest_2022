@@ -1,0 +1,58 @@
+name: Hacktoberfest CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  python-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Check Python syntax
+        run: python -m compileall -q Python
+
+  cpp-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check C++ syntax
+        run: |
+          find "C++" -name "*.cpp" -print0 |
+          while IFS= read -r -d '' file; do
+            echo "Checking $file"
+            g++ -std=c++17 -fsyntax-only "$file"
+          done
+
+  java-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Check Java compilation
+        run: |
+          find Java -name "*.java" -print0 |
+          while IFS= read -r -d '' file; do
+            echo "Checking $file"
+            mkdir -p /tmp/java-check
+            javac -d /tmp/java-check "$file"
+          done
